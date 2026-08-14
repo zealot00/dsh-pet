@@ -12,7 +12,7 @@
 
 ## 特性
 
-- **精灵图动画**：5 状态 × 4 帧（idle/thinking/working/done/sleeping），其中 thinking/done 为 **AI 生成的真实动作帧**（MiniMax 生成，色键拆帧），其余程序化
+- **精灵图动画**：5 状态 × 32 帧（idle/thinking/working/done/sleeping），canvas 逐帧渲染（无重影闪烁），帧率可调 1-32
 - **agent 状态联动**：agent 开始 → 思考（1.8s）→ 工作（弹跳）→ 完成（庆祝跳跃）
 - **自由拖动**：pointer events 拖拽，松手自动保存位置
 - **闹钟**：每天/一次两种模式；"已触发"标记持久化，重启不重复响
@@ -71,7 +71,7 @@ dsh-pet/
 
 ## 精灵图格式
 
-- 网格：4 列 × 5 行（行 = 状态：idle/thinking/working/done/sleeping）
+- 网格：32 列 × 5 行（行 = 状态：idle/thinking/working/done/sleeping）
 - 文件名含 `.sheet.` 即视为精灵图（如 `xxx.sheet.png`）
 - 生成：`python3 scripts-gen-sheet.py`（程序化）或 `python3 prepare_sheet.py`（AI 动作条拆帧）
 - AI 动作条生成：`gen_strips.sh`（mmx + subject-ref + 自动质检重试）

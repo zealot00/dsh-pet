@@ -1,32 +1,57 @@
 #!/usr/bin/env python3
-"""Generate a 5-state x 4-frame sprite sheet from a transparent single image.
+"""Generate a 5-state x 32-frame sprite sheet from a transparent single image.
 
 Rows: 0=idle 1=thinking 2=working 3=done 4=sleeping
-Each cell is the source image transformed (translate/rotate) by Pillow —
-procedural "pseudo-actions" that exercise the sprite pipeline until real
-action frames (AI-generated) are swapped in.
+32 frames per state, dense sine/piecewise sampling so frame-to-frame motion
+is tiny (~1px steps) — combined with client-side cross-fade interpolation
+this reads as smooth, natural animation.
 
 Usage: python3 scripts-gen-sheet.py [input.png] [output.sheet.png]
 """
+import math
 import os
 import sys
 from PIL import Image
 
-CELL_W, CELL_H = 200, 284  # cell size in the sheet (aspect ~0.70, like the source)
+CELL_W, CELL_H = 200, 284
+N = 32  # frames per state
 
-# 5 states x 4 frames: (dx_fraction, dy_fraction, degrees) applied per frame
-# dy_fraction/dx_fraction are relative to cell size; rotate in degrees.
+
+def half_sine(peak):
+    """breathing curve: 0 -> peak -> 0 over the frame window"""
+    return [round(peak * math.sin(math.pi * i / (N - 1)), 4) for i in range(N)]
+
+
+def bounce(peak, cycles=2):
+    return [(0, round(-peak * abs(math.sin(math.pi * cycles * i / (N - 1))), 4), 0) for i in range(N)]
+
+
+def sway(deg, cycles=1):
+    return [(0, -0.01, round(deg * math.sin(2 * math.pi * cycles * i / (N - 1)), 2)) for i in range(N)]
+
+
+def jump():
+    out = []
+    for i in range(N):
+        p = i / (N - 1)
+        if p < 0.4:
+            q = p / 0.4
+            out.append((0, round(-26 * math.sin(math.pi * q), 4), round(7 * math.sin(math.pi * q), 2)))
+        else:
+            out.append((0, 0, 0))
+    return out
+
+
 STATES = {
-    "idle":      [(0, 0, 0), (0, -0.03, 0), (0, -0.06, 0), (0, -0.03, 0)],
-    "thinking":  [(0, 0, 0), (0, -0.02, -4), (0, -0.02, 0), (0, -0.02, 4)],
-    "working":   [(0, 0, 0), (0, -0.12, 0), (0, 0, 0), (0, -0.06, 0)],
-    "done":      [(0, -0.10, 0), (0, -0.18, -3), (0, -0.08, 3), (0, 0, 0)],
-    "sleeping":  [(0, 0, 0), (0, -0.015, 0), (0, 0, 0), (0, -0.015, 0)],
+    "idle":      [(0, v, 0) for v in half_sine(-0.042)],
+    "thinking":  sway(4.5, 1),
+    "working":   bounce(0.16, 2),
+    "done":      jump(),
+    "sleeping":  [(0, v, 0) for v in half_sine(-0.012)],
 }
 
 
 def fit(img, cell_w, cell_h):
-    """Scale source to fit inside the cell (keep aspect), centered."""
     w, h = img.size
     scale = min(cell_w / w, cell_h / h)
     nw, nh = max(1, int(w * scale)), max(1, int(h * scale))
@@ -34,7 +59,6 @@ def fit(img, cell_w, cell_h):
 
 
 def transform(src, dx, dy, deg):
-    """Translate then rotate around center; fill outside with transparent."""
     w, h = src.size
     off = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     off.paste(src, (int(dx * w), int(dy * h)), src)
@@ -56,7 +80,7 @@ def main():
     base = fit(src, CELL_W, CELL_H)
 
     rows = len(STATES)
-    cols = 4
+    cols = N
     sheet = Image.new("RGBA", (CELL_W * cols, CELL_H * rows), (0, 0, 0, 0))
 
     for r, (state, frames) in enumerate(STATES.items()):
@@ -68,7 +92,7 @@ def main():
 
     sheet.save(out_path)
     print("sheet saved:", out_path)
-    print("size:", sheet.size, "| grid:", cols, "x", rows, "| cell:", CELL_W, "x", CELL_H)
+    print("size:", sheet.size, "| grid:", cols, "x", rows)
 
 
 if __name__ == "__main__":
