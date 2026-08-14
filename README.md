@@ -1,5 +1,7 @@
 # dsh-pet — 桌面宠物插件（宠物 + 实用工具）
 
+[![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
+
 一个 DeepSeek Harness (dsh) WebUI 客户端插件：右下角桌面宠物，**宠物陪伴 + 实用工具**二合一——精灵图多帧动画、agent 状态联动、自由拖拽、闹钟、番茄钟、皮肤分离。
 
 > ⚠️ 皮肤版权：`assets/zhuangfangyi.png` 与 `zhuangfangyi.sheet.png` 为默认皮肤（来自用户提供的图片，透明化 + AI 动作帧处理）。若为游戏官方立绘/同人图，**仅限个人使用，勿商用**。换皮肤时请使用你有权使用的素材。
