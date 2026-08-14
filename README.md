@@ -4,6 +4,12 @@
 
 > ⚠️ 皮肤版权：`assets/zhuangfangyi.png` 与 `zhuangfangyi.sheet.png` 为默认皮肤（来自用户提供的图片，透明化 + AI 动作帧处理）。若为游戏官方立绘/同人图，**仅限个人使用，勿商用**。换皮肤时请使用你有权使用的素材。
 
+## 效果图
+
+![精灵图动画系统](docs/screenshot-states.png)
+
+![使用场景](docs/screenshot-scene.png)
+
 ## 特性
 
 - **精灵图动画**：5 状态 × 4 帧（idle/thinking/working/done/sleeping），其中 thinking/done 为 **AI 生成的真实动作帧**（MiniMax 生成，色键拆帧），其余程序化
